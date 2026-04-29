@@ -1434,3 +1434,249 @@
 [2026-04-09 13:31:48] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.1 - Port 53565 - ACK scan detected
 [2026-04-09 13:31:48] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.1 - Port 53565 - ACK scan detected
 [2026-04-09 13:31:48] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 53 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 160.79.104.10 - Port 52466 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 160.79.104.10 - Port 52466 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 160.79.104.10 - Port 52466 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 160.79.104.10 - Port 52466 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 160.79.104.10 - Port 52466 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 160.79.104.10 - Port 52466 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 160.79.104.10 - Port 52466 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 54.178.125.94 - Port 5842 - ACK scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 53 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.1 - Port 55881 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 53 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 53 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 53 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 53 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.1 - Port 55670 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.1 - Port 62441 - UDP scan detected
+[2026-04-30 00:25:22] SYN (Stealth) SCAN DETECTED from 192.168.29.120 - Port 443 - SYN scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.1 - Port 58909 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.1 - Port 57448 - UDP scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 23.1.241.120 - Port 63578 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 23.1.241.120 - Port 63578 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 23.1.241.120 - Port 63578 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 23.1.241.120 - Port 63578 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 23.1.241.120 - Port 63578 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 23.1.241.120 - Port 63578 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 23.1.241.120 - Port 63578 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.18 - Port 40295 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.18 - Port 40295 - ACK scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 23.1.241.120 - Port 63578 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 23.1.241.120 - Port 63578 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 23.1.241.120 - Port 63578 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 23.1.241.120 - Port 63578 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 23.1.241.120 - Port 63578 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 23.1.241.120 - Port 63578 - UDP scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.18 - Port 40295 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.18 - Port 40295 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.18 - Port 40295 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.18 - Port 40295 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.18 - Port 40295 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.18 - Port 40295 - ACK scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 160.79.104.10 - Port 52466 - UDP scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.18 - Port 40295 - ACK scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.18 - Port 40295 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.18 - Port 40295 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.18 - Port 40295 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.18 - Port 40295 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.18 - Port 40295 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.18 - Port 40295 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.18 - Port 40295 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.18 - Port 40295 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.18 - Port 40295 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.18 - Port 40295 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.18 - Port 40295 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.18 - Port 40295 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.18 - Port 40295 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.18 - Port 40295 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.18 - Port 40295 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.18 - Port 40295 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.18 - Port 40295 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.18 - Port 40295 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.18 - Port 40295 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.18 - Port 40295 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.18 - Port 40295 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.18 - Port 40295 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.18 - Port 40295 - ACK scan detected
+[2026-04-30 00:25:22] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 142.251.154.119 - Port 57843 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 23.1.241.120 - Port 63578 - UDP scan detected
+[2026-04-30 00:25:22] SYN (Stealth) SCAN DETECTED from 192.168.29.120 - Port 443 - SYN scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 160.79.104.10 - Port 52466 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:22] ICMP Sweep SCAN DETECTED from 192.168.29.120 - Ping sweep detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:22] SYN (Stealth) SCAN DETECTED from 192.168.29.120 - Port 443 - SYN scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 23.1.241.120 - Port 63578 - UDP scan detected
+[2026-04-30 00:25:22] SYN (Stealth) SCAN DETECTED from 192.168.29.120 - Port 443 - SYN scan detected
+[2026-04-30 00:25:22] SYN (Stealth) SCAN DETECTED from 192.168.29.120 - Port 443 - SYN scan detected
+[2026-04-30 00:25:22] SYN (Stealth) SCAN DETECTED from 192.168.29.120 - Port 443 - SYN scan detected
+[2026-04-30 00:25:22] ICMP Sweep SCAN DETECTED from 192.168.29.120 - Ping sweep detected
+[2026-04-30 00:25:22] ICMP Sweep SCAN DETECTED from 192.168.29.120 - Ping sweep detected
+[2026-04-30 00:25:22] SYN (Stealth) SCAN DETECTED from 192.168.29.120 - Port 443 - SYN scan detected
+[2026-04-30 00:25:22] SYN (Stealth) SCAN DETECTED from 192.168.29.120 - Port 443 - SYN scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 53 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 53 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 53 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 53 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 53 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 53 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.1 - Port 57844 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.1 - Port 65511 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.1 - Port 49243 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.1 - Port 60900 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.1 - Port 57142 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 53 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 53 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.1 - Port 58627 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 53 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 53 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 53 - UDP scan detected
+[2026-04-30 00:25:22] UDP SCAN DETECTED from 192.168.29.120 - Port 53 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.1 - Port 65359 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.1 - Port 52992 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 160.79.104.10 - Port 52466 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.1 - Port 53773 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.1 - Port 51629 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.1 - Port 51914 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.1 - Port 64511 - UDP scan detected
+[2026-04-30 00:25:23] SYN (Stealth) SCAN DETECTED from 192.168.29.120 - Port 443 - SYN scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.120 - Port 53 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.120 - Port 53 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:23] SYN (Stealth) SCAN DETECTED from 192.168.29.120 - Port 443 - SYN scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.120 - Port 53 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.120 - Port 53 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 23.1.241.112 - Port 55728 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 23.1.241.112 - Port 55728 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 23.1.241.112 - Port 55728 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 23.1.241.112 - Port 55728 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 23.1.241.112 - Port 55728 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 23.1.241.112 - Port 55728 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 23.1.241.112 - Port 55728 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.1 - Port 52868 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.1 - Port 53372 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.1 - Port 63009 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.1 - Port 53580 - UDP scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 23.1.241.112 - Port 55728 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 23.1.241.112 - Port 55728 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 23.1.241.112 - Port 55728 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 23.1.241.112 - Port 55728 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 23.1.241.112 - Port 55728 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:23] SYN (Stealth) SCAN DETECTED from 192.168.29.120 - Port 443 - SYN scan detected
+[2026-04-30 00:25:23] SYN (Stealth) SCAN DETECTED from 192.168.29.120 - Port 443 - SYN scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 23.1.241.112 - Port 55728 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 23.1.241.120 - Port 63578 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 23.1.241.120 - Port 63578 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:23] SYN (Stealth) SCAN DETECTED from 192.168.29.120 - Port 443 - SYN scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:23] SYN (Stealth) SCAN DETECTED from 192.168.29.120 - Port 443 - SYN scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 150.171.109.130 - Port 2911 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 150.171.109.130 - Port 2911 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.9 - Port 15688 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.9 - Port 15688 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 150.171.28.10 - Port 64772 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 150.171.28.10 - Port 64772 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.9 - Port 21836 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.9 - Port 21836 - ACK scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 49.44.137.11 - Port 54646 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 49.44.137.11 - Port 54646 - UDP scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 49.44.137.11 - Port 54646 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 49.44.137.11 - Port 54646 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 49.44.137.11 - Port 54646 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 49.44.137.11 - Port 54646 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 150.171.28.12 - Port 64922 - ACK scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.9 - Port 15688 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 49.44.119.9 - Port 21836 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 18.164.237.126 - Port 9314 - ACK scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 18.164.237.126 - Port 9314 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 18.164.237.126 - Port 9314 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 18.164.237.126 - Port 9314 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 150.171.28.12 - Port 64922 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 150.171.28.12 - Port 64922 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 150.171.28.12 - Port 64922 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 150.171.28.12 - Port 64922 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 150.171.28.12 - Port 64922 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 150.171.28.12 - Port 64922 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 49.44.137.11 - Port 54646 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 49.44.137.11 - Port 54646 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 49.44.137.11 - Port 54646 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 49.44.137.11 - Port 54646 - UDP scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 49.44.137.11 - Port 54646 - UDP scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 150.171.28.10 - Port 64772 - ACK scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 150.171.28.10 - Port 64772 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 150.171.28.10 - Port 64772 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 150.171.28.10 - Port 64772 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 150.171.28.10 - Port 64772 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 150.171.28.10 - Port 64772 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 150.171.28.10 - Port 64772 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 18.164.237.126 - Port 9314 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 49.44.137.11 - Port 54646 - UDP scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 150.171.28.12 - Port 64922 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:23] ACK (Firewall Detection) SCAN DETECTED from 192.168.29.120 - Port 443 - ACK scan detected
+[2026-04-30 00:25:23] UDP SCAN DETECTED from 192.168.29.120 - Port 443 - UDP scan detected

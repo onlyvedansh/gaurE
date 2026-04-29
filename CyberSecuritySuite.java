@@ -3,934 +3,1124 @@ import java.awt.*;
 import java.io.*;
 import java.util.*;
 import javax.swing.*;
+import javax.swing.plaf.basic.*;
 import javax.swing.table.*;
 
 public class CyberSecuritySuite extends JFrame {
     private static final long serialVersionUID = 1L;
-    
+
+    // ── Theme colours ────────────────────────────────────────────────────────
+    static final Color BG_DARK      = new Color(10,  12,  20);
+    static final Color BG_PANEL     = new Color(16,  20,  35);
+    static final Color BG_CARD      = new Color(22,  28,  48);
+    static final Color ACCENT_CYAN  = new Color(0,  210, 200);
+    static final Color ACCENT_BLUE  = new Color(30, 130, 255);
+    static final Color ACCENT_RED   = new Color(255,  60,  80);
+    static final Color ACCENT_GREEN = new Color(0,  230, 130);
+    static final Color ACCENT_AMBER = new Color(255, 180,  30);
+    static final Color TEXT_PRIMARY = new Color(220, 230, 255);
+    static final Color TEXT_MUTED   = new Color(100, 120, 160);
+    static final Color BORDER_COLOR = new Color(35,  45,  80);
+
     private JTabbedPane tabbedPane;
-    private JTextArea outputArea;
     private String osType;
     private boolean nmapInstalled;
-    private javax.swing.Timer refreshTimer;  // Explicit Swing Timer
-    private javax.swing.Timer clockTimer;     // Explicit Swing Timer
+    private javax.swing.Timer clockTimer;
     private final Map<String, Process> runningProcesses = new HashMap<>();
-    
-    // VirusTotal API Key
-    private static final String VT_API_KEY = "344a64bf1f9eb9a734e32beaff7596314aa7bfd22dae6fb27108130dd2c997d4";
-    
-    public CyberSecuritySuite() {
-        setTitle("Secure Suite - Advanced Protection Platform");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(1200, 800);
-        setLocationRelativeTo(null);
 
-        // Run setup first
-        if (!runSetup()) {
-            System.exit(0);
-        }
-        
+    private static final String VT_API_KEY = "344a64bf1f9eb9a734e32beaff7596314aa7bfd22dae6fb27108130dd2c997d4";
+
+    public CyberSecuritySuite() {
+        setTitle("SecureSuite - Advanced Protection Platform");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setSize(1280, 860);
+        setMinimumSize(new Dimension(1024, 700));
+        setLocationRelativeTo(null);
+        getContentPane().setBackground(BG_DARK);
+
+        if (!runSetup()) { System.exit(0); }
+
+        applyGlobalTheme();
         initializeUI();
-        startHoneypot();
-        startNetworkTracker();
-        
         setVisible(true);
     }
-    
+
+    // ── Global LAF tweaks ────────────────────────────────────────────────────
+    private void applyGlobalTheme() {
+        UIManager.put("TabbedPane.background",         BG_DARK);
+        UIManager.put("TabbedPane.foreground",         TEXT_PRIMARY);
+        UIManager.put("TabbedPane.selected",           BG_CARD);
+        UIManager.put("TabbedPane.selectedForeground", ACCENT_CYAN);
+        UIManager.put("TabbedPane.contentAreaColor",   BG_PANEL);
+        UIManager.put("TabbedPane.tabAreaBackground",  BG_DARK);
+        UIManager.put("TabbedPane.focus",              ACCENT_CYAN);
+        UIManager.put("TabbedPane.tabInsets",          new Insets(14, 20, 14, 20));
+        UIManager.put("Panel.background",              BG_PANEL);
+        UIManager.put("ScrollPane.background",         BG_CARD);
+        UIManager.put("Viewport.background",           BG_CARD);
+        UIManager.put("TextArea.background",           BG_CARD);
+        UIManager.put("TextArea.foreground",           TEXT_PRIMARY);
+        UIManager.put("TextArea.caretForeground",      ACCENT_CYAN);
+        UIManager.put("TextField.background",          BG_CARD);
+        UIManager.put("TextField.foreground",          TEXT_PRIMARY);
+        UIManager.put("TextField.caretForeground",     ACCENT_CYAN);
+        UIManager.put("TextField.border",
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(BORDER_COLOR, 1),
+                        BorderFactory.createEmptyBorder(4, 8, 4, 8)));
+        UIManager.put("ComboBox.background",           BG_CARD);
+        UIManager.put("ComboBox.foreground",           TEXT_PRIMARY);
+        UIManager.put("ComboBox.selectionBackground",  ACCENT_BLUE);
+        UIManager.put("List.background",               BG_CARD);
+        UIManager.put("List.foreground",               TEXT_PRIMARY);
+        UIManager.put("Table.background",              BG_CARD);
+        UIManager.put("Table.foreground",              TEXT_PRIMARY);
+        UIManager.put("Table.gridColor",               BORDER_COLOR);
+        UIManager.put("TableHeader.background",        BG_PANEL);
+        UIManager.put("TableHeader.foreground",        ACCENT_CYAN);
+        UIManager.put("OptionPane.background",         BG_PANEL);
+        UIManager.put("OptionPane.messageForeground",  TEXT_PRIMARY);
+    }
+
+    // ── Shared widget factory helpers ────────────────────────────────────────
+    static JButton cyberButton(String text, Color accent) {
+        JButton btn = new JButton(text) {
+            @Override protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                if (getModel().isPressed()) {
+                    g2.setColor(accent.darker());
+                } else if (getModel().isRollover()) {
+                    g2.setColor(accent.darker().darker());
+                } else {
+                    g2.setColor(new Color(accent.getRed(), accent.getGreen(), accent.getBlue(), 30));
+                }
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
+                g2.setColor(accent);
+                g2.setStroke(new BasicStroke(1.5f));
+                g2.drawRoundRect(0, 0, getWidth()-1, getHeight()-1, 8, 8);
+                g2.setColor(TEXT_PRIMARY);
+                g2.setFont(getFont());
+                FontMetrics fm = g2.getFontMetrics();
+                int x = (getWidth()  - fm.stringWidth(getText())) / 2;
+                int y = (getHeight() + fm.getAscent() - fm.getDescent()) / 2;
+                g2.drawString(getText(), x, y);
+                g2.dispose();
+            }
+        };
+        btn.setFont(new Font("Courier New", Font.BOLD, 12));
+        btn.setOpaque(false);
+        btn.setContentAreaFilled(false);
+        btn.setBorderPainted(false);
+        btn.setFocusPainted(false);
+        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btn.setPreferredSize(new Dimension(Math.max(120, text.length() * 8 + 24), 34));
+        return btn;
+    }
+
+    static JTextArea consoleArea() {
+        JTextArea ta = new JTextArea();
+        ta.setBackground(new Color(8, 10, 18));
+        ta.setForeground(ACCENT_CYAN);
+        ta.setCaretColor(ACCENT_CYAN);
+        ta.setFont(new Font("Courier New", Font.PLAIN, 12));
+        ta.setEditable(false);
+        ta.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
+        return ta;
+    }
+
+    static JScrollPane darkScroll(JTextArea ta) {
+        JScrollPane sp = new JScrollPane(ta);
+        sp.setBackground(new Color(8, 10, 18));
+        sp.getViewport().setBackground(new Color(8, 10, 18));
+        sp.setBorder(BorderFactory.createLineBorder(BORDER_COLOR, 1));
+        sp.getVerticalScrollBar().setUI(new BasicScrollBarUI() {
+            @Override protected void configureScrollBarColors() {
+                thumbColor = ACCENT_BLUE;
+                trackColor = BG_DARK;
+            }
+        });
+        return sp;
+    }
+
+    /** Titled card panel with neon border glow */
+    static JPanel cardPanel(String title, Color accentColor) {
+        JPanel p = new JPanel(new BorderLayout(8, 8));
+        p.setBackground(BG_CARD);
+        p.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(accentColor, 1),
+                BorderFactory.createEmptyBorder(10, 12, 10, 12)));
+        if (title != null && !title.isEmpty()) {
+            JLabel lbl = new JLabel("  " + title);
+            lbl.setFont(new Font("Courier New", Font.BOLD, 12));
+            lbl.setForeground(accentColor);
+            lbl.setBorder(BorderFactory.createEmptyBorder(0, 0, 6, 0));
+            p.add(lbl, BorderLayout.NORTH);
+        }
+        return p;
+    }
+
+    // ── Setup ────────────────────────────────────────────────────────────────
     private boolean runSetup() {
         SetupWizard wizard = new SetupWizard(this);
         wizard.setVisible(true);
-        
-        osType = wizard.getOsType();
+        osType       = wizard.getOsType();
         nmapInstalled = wizard.isNmapInstalled();
-        
         return wizard.isCompleted();
     }
-    
+
+    // ── Main UI ──────────────────────────────────────────────────────────────
     private void initializeUI() {
         setLayout(new BorderLayout());
-        
-        // Header
-        JPanel headerPanel = createHeaderPanel();
-        add(headerPanel, BorderLayout.NORTH);
-        
-        // Tabbed Pane
-        tabbedPane = new JTabbedPane();
-        tabbedPane.addTab("Network Scanner", createNetworkScannerPanel());
-        tabbedPane.addTab("Virus Scanner", createVirusScannerPanel());
-        tabbedPane.addTab("Process Monitor", createProcessMonitorPanel());
-        tabbedPane.addTab("URL Scanner", createURLScannerPanel());
-        tabbedPane.addTab("Hardware Monitor", createHardwareMonitorPanel());
-        tabbedPane.addTab("Honeypot", createHoneypotPanel());
-        tabbedPane.addTab("Network Tracker", createNetworkTrackerPanel());
-        tabbedPane.addTab("Logs & Reports", createLogsPanel());
-        
+        add(createHeaderPanel(), BorderLayout.NORTH);
+
+        tabbedPane = new JTabbedPane(JTabbedPane.LEFT);
+        tabbedPane.setBackground(BG_DARK);
+        tabbedPane.setForeground(TEXT_PRIMARY);
+        tabbedPane.setFont(new Font("Courier New", Font.BOLD, 12));
+        tabbedPane.setTabLayoutPolicy(JTabbedPane.SCROLL_TAB_LAYOUT);
+
+        addTab("  Network Scanner  ",  createNetworkScannerPanel());
+        addTab("  Virus Scanner  ",    createVirusScannerPanel());
+        addTab("  Process Monitor  ",  createProcessMonitorPanel());
+        addTab("  URL Scanner  ",      createURLScannerPanel());
+        addTab("  Hardware Monitor  ", createHardwareMonitorPanel());
+        addTab("  Honeypot  ",         createHoneypotPanel());
+        addTab("  Network Tracker  ",  createNetworkTrackerPanel());
+        addTab("  Logs & Reports  ",   createLogsPanel());
+
         add(tabbedPane, BorderLayout.CENTER);
-        
-        // Status bar
-        JPanel statusPanel = createStatusPanel();
-        add(statusPanel, BorderLayout.SOUTH);
+        add(createStatusPanel(), BorderLayout.SOUTH);
     }
-    
+
+    private void addTab(String name, JPanel panel) {
+        panel.setBackground(BG_PANEL);
+        tabbedPane.addTab(name, panel);
+        int idx = tabbedPane.getTabCount() - 1;
+        // Custom tab label for consistent padding and colour
+        JLabel lbl = new JLabel(name.trim()) {
+            @Override public Dimension getPreferredSize() {
+                Dimension d = super.getPreferredSize();
+                // fixed height so all tabs are equally tall and cover the sidebar
+                d.height = Math.max(d.height, 46);
+                d.width  = Math.max(d.width,  160);
+                return d;
+            }
+        };
+        lbl.setFont(new Font("Courier New", Font.BOLD, 12));
+        lbl.setForeground(TEXT_MUTED);
+        lbl.setHorizontalAlignment(SwingConstants.LEFT);
+        lbl.setBorder(BorderFactory.createEmptyBorder(0, 14, 0, 14));
+        tabbedPane.setTabComponentAt(idx, lbl);
+        // Highlight selected tab label in change listener (installed once)
+        if (idx == 0) {
+            lbl.setForeground(ACCENT_CYAN);
+            tabbedPane.addChangeListener(e -> {
+                for (int i = 0; i < tabbedPane.getTabCount(); i++) {
+                    Component c = tabbedPane.getTabComponentAt(i);
+                    if (c instanceof JLabel) {
+                        ((JLabel) c).setForeground(i == tabbedPane.getSelectedIndex() ? ACCENT_CYAN : TEXT_MUTED);
+                    }
+                }
+            });
+        }
+    }
+
+    // ── Header ───────────────────────────────────────────────────────────────
     private JPanel createHeaderPanel() {
-        JPanel panel = new JPanel(new BorderLayout());
-        panel.setBackground(new Color(30, 30, 40));
-        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        
-        JLabel title = new JLabel("Secure Suite v1.0");
-        title.setFont(new Font("Arial", Font.BOLD, 24));
-        title.setForeground(Color.WHITE);
-        
-        JLabel subtitle = new JLabel("Advanced Protection & Monitoring Platform");
-        subtitle.setFont(new Font("Arial", Font.PLAIN, 12));
-        subtitle.setForeground(Color.LIGHT_GRAY);
-        
-        JPanel textPanel = new JPanel(new BorderLayout());
-        textPanel.setOpaque(false);
-        textPanel.add(title, BorderLayout.NORTH);
-        textPanel.add(subtitle, BorderLayout.SOUTH);
-        
-        JLabel osLabel = new JLabel("OS: " + osType + " | Nmap: " + (nmapInstalled ? "✓" : "✗"));
-        osLabel.setForeground(Color.WHITE);
-        osLabel.setFont(new Font("Arial", Font.PLAIN, 12));
-        
-        panel.add(textPanel, BorderLayout.WEST);
-        panel.add(osLabel, BorderLayout.EAST);
-        
+        JPanel panel = new JPanel(new BorderLayout()) {
+            @Override protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                Graphics2D g2 = (Graphics2D) g;
+                GradientPaint gp = new GradientPaint(0, 0, new Color(10, 14, 28), getWidth(), 0, new Color(18, 22, 45));
+                g2.setPaint(gp);
+                g2.fillRect(0, 0, getWidth(), getHeight());
+                // scanline effect
+                g2.setColor(new Color(255, 255, 255, 4));
+                for (int y = 0; y < getHeight(); y += 3) {
+                    g2.drawLine(0, y, getWidth(), y);
+                }
+                // bottom accent line
+                g2.setColor(ACCENT_CYAN);
+                g2.setStroke(new BasicStroke(1.5f));
+                g2.drawLine(0, getHeight()-1, getWidth(), getHeight()-1);
+            }
+        };
+        panel.setOpaque(false);
+        panel.setBorder(BorderFactory.createEmptyBorder(14, 20, 14, 20));
+
+        // Left: logo + subtitle
+        JPanel left = new JPanel(new GridLayout(2, 1));
+        left.setOpaque(false);
+
+        JLabel title = new JLabel("SECURE SUITE");
+        title.setFont(new Font("Courier New", Font.BOLD, 28));
+        title.setForeground(ACCENT_CYAN);
+
+        JLabel sub = new JLabel("Advanced Cybersecurity & Monitoring Platform v1.0");
+        sub.setFont(new Font("Courier New", Font.PLAIN, 11));
+        sub.setForeground(TEXT_MUTED);
+
+        left.add(title);
+        left.add(sub);
+
+        // Right: OS + Nmap badges
+        JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        right.setOpaque(false);
+
+        right.add(badge("OS: " + osType, ACCENT_BLUE));
+        right.add(badge(nmapInstalled ? "NMAP READY" : "NMAP MISSING", nmapInstalled ? ACCENT_GREEN : ACCENT_RED));
+
+        panel.add(left,  BorderLayout.WEST);
+        panel.add(right, BorderLayout.EAST);
         return panel;
     }
-    
+
+    private JLabel badge(String text, Color color) {
+        JLabel lbl = new JLabel(text) {
+            @Override protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(new Color(color.getRed(), color.getGreen(), color.getBlue(), 25));
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 6, 6);
+                g2.setColor(color);
+                g2.setStroke(new BasicStroke(1f));
+                g2.drawRoundRect(0, 0, getWidth()-1, getHeight()-1, 6, 6);
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        lbl.setFont(new Font("Courier New", Font.BOLD, 11));
+        lbl.setForeground(color);
+        lbl.setBorder(BorderFactory.createEmptyBorder(4, 10, 4, 10));
+        lbl.setOpaque(false);
+        return lbl;
+    }
+
+    // ── Network Scanner ──────────────────────────────────────────────────────
     private JPanel createNetworkScannerPanel() {
         JPanel panel = new JPanel(new BorderLayout(10, 10));
-        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        
-        // Control Panel
-        JPanel controlPanel = new JPanel(new GridBagLayout());
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(5, 5, 5, 5);
-        
-        JLabel targetLabel = new JLabel("Target (IP/Range):");
-        JTextField targetField = new JTextField("192.168.1.0/24", 20);
-        JComboBox<String> scanTypeCombo = new JComboBox<>(new String[]{
-            "Quick Scan", "Full Port Scan", "OS Detection", "Service Version", 
-            "Stealth Scan", "UDP Scan", "Aggressive Scan", "Script Scan",
-            "Firewall Detection", "Vulnerability Scan"
+        panel.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
+
+        // Controls
+        JPanel ctrlRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 4));
+        ctrlRow.setOpaque(false);
+
+        JTextField targetField = new JTextField("192.168.1.0/24", 18);
+        JComboBox<String> scanType = new JComboBox<>(new String[]{
+            "Quick Scan","Full Port Scan","OS Detection","Service Version",
+            "Stealth Scan","UDP Scan","Aggressive Scan","Script Scan",
+            "Firewall Detection","Vulnerability Scan"
         });
-        JButton scanButton = new JButton("Start Scan");
-        JButton stopButton = new JButton("Stop Scan");
-        
-        gbc.gridx = 0; gbc.gridy = 0;
-        controlPanel.add(targetLabel, gbc);
-        gbc.gridx = 1;
-        controlPanel.add(targetField, gbc);
-        gbc.gridx = 2;
-        controlPanel.add(new JLabel("Scan Type:"), gbc);
-        gbc.gridx = 3;
-        controlPanel.add(scanTypeCombo, gbc);
-        gbc.gridx = 4;
-        controlPanel.add(scanButton, gbc);
-        gbc.gridx = 5;
-        controlPanel.add(stopButton, gbc);
-        
-        // Results Area
-        JTextArea scanResults = new JTextArea();
-        scanResults.setEditable(false);
-        scanResults.setFont(new Font("Monospaced", Font.PLAIN, 12));
-        JScrollPane scrollPane = new JScrollPane(scanResults);
-        
-        panel.add(controlPanel, BorderLayout.NORTH);
-        panel.add(scrollPane, BorderLayout.CENTER);
-        
-        // Scan Options Panel
-        JPanel optionsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        optionsPanel.setBorder(BorderFactory.createTitledBorder("Advanced Options"));
-        
-        JCheckBox decoyCheck = new JCheckBox("Use Decoy IPs");
-        JCheckBox fragmentCheck = new JCheckBox("Packet Fragmentation");
-        JCheckBox randomizeCheck = new JCheckBox("Randomize Targets");
-        JCheckBox timingCheck = new JCheckBox("Slow Timing (Stealth)");
+        scanType.setBackground(BG_CARD); scanType.setForeground(TEXT_PRIMARY);
+
+        JButton startBtn = cyberButton("Start Scan",  ACCENT_CYAN);
+        JButton stopBtn  = cyberButton("Stop Scan",   ACCENT_RED);
+
+        ctrlRow.add(label("Target:")); ctrlRow.add(targetField);
+        ctrlRow.add(label("Type:"));   ctrlRow.add(scanType);
+        ctrlRow.add(startBtn);         ctrlRow.add(stopBtn);
+
+        // Options
+        JPanel optRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 14, 2));
+        optRow.setBackground(BG_CARD);
+        optRow.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BORDER_COLOR),
+                BorderFactory.createEmptyBorder(6, 10, 6, 10)));
+
+        JCheckBox decoy  = darkCheck("Decoy IPs");
+        JCheckBox frag   = darkCheck("Packet Frag");
+        JCheckBox rand   = darkCheck("Randomize");
+        JCheckBox timing = darkCheck("Slow Timing");
         JTextField timingField = new JTextField("T2", 3);
-        
-        optionsPanel.add(decoyCheck);
-        optionsPanel.add(fragmentCheck);
-        optionsPanel.add(randomizeCheck);
-        optionsPanel.add(timingCheck);
-        optionsPanel.add(new JLabel("Timing:"));
-        optionsPanel.add(timingField);
-        
-        panel.add(optionsPanel, BorderLayout.SOUTH);
-        
-        scanButton.addActionListener(e -> {
-            String target = targetField.getText();
-            String scanType = (String) scanTypeCombo.getSelectedItem();
-            String options = buildNmapOptions(scanType, decoyCheck.isSelected(), 
-                fragmentCheck.isSelected(), randomizeCheck.isSelected(), 
-                timingCheck.isSelected() ? timingField.getText() : "");
-            
-            scanResults.setText("Scanning " + target + " with " + scanType + "...\n");
-            executePythonScript("network_scanner.py", 
-                new String[]{target, scanType, options, osType}, 
-                scanResults);
+
+        optRow.add(label("Options:"));
+        optRow.add(decoy); optRow.add(frag); optRow.add(rand); optRow.add(timing);
+        optRow.add(label("Timing:")); optRow.add(timingField);
+
+        JPanel topPanel = new JPanel(new BorderLayout(0, 6));
+        topPanel.setOpaque(false);
+        topPanel.add(ctrlRow, BorderLayout.NORTH);
+        topPanel.add(optRow, BorderLayout.SOUTH);
+
+        JTextArea results = consoleArea();
+        results.setText("[ SecureSuite Network Scanner Ready ]\n> Enter a target and click Start Scan\n");
+
+        panel.add(topPanel, BorderLayout.NORTH);
+        panel.add(darkScroll(results), BorderLayout.CENTER);
+
+        startBtn.addActionListener(e -> {
+            String opts = buildNmapOptions((String)scanType.getSelectedItem(),
+                    decoy.isSelected(), frag.isSelected(), rand.isSelected(),
+                    timing.isSelected() ? timingField.getText() : "");
+            results.setText("[>] Scanning " + targetField.getText() + " ...\n");
+            executePythonScript("network_scanner.py",
+                    new String[]{targetField.getText(), (String)scanType.getSelectedItem(), opts, osType},
+                    results);
         });
-        
-        stopButton.addActionListener(e -> {
+        stopBtn.addActionListener(e -> {
             Process p = runningProcesses.get("network_scanner.py");
-            if (p != null && p.isAlive()) {
-                p.destroy();
-                scanResults.append("\n[!] Scan stopped by user\n");
-            }
+            if (p != null && p.isAlive()) { p.destroy(); results.append("\n[!] Scan stopped.\n"); }
         });
-        
+
         return panel;
     }
-    
+
+    // ── Virus Scanner ────────────────────────────────────────────────────────
     private JPanel createVirusScannerPanel() {
-        JPanel panel = new JPanel(new BorderLayout(10, 10));
-        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        
-        // File Scanner
-        JPanel fileScannerPanel = new JPanel(new BorderLayout());
-        fileScannerPanel.setBorder(BorderFactory.createTitledBorder("File Virus Scanner"));
-        
-        JPanel fileControlPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        JTextField filePathField = new JTextField(30);
-        JButton browseButton = new JButton("Browse");
-        JButton scanFileButton = new JButton("Scan File");
-        
-        fileControlPanel.add(new JLabel("File:"));
-        fileControlPanel.add(filePathField);
-        fileControlPanel.add(browseButton);
-        fileControlPanel.add(scanFileButton);
-        
-        JTextArea fileResultArea = new JTextArea(5, 50);
-        fileResultArea.setEditable(false);
-        JScrollPane fileScrollPane = new JScrollPane(fileResultArea);
-        
-        fileScannerPanel.add(fileControlPanel, BorderLayout.NORTH);
-        fileScannerPanel.add(fileScrollPane, BorderLayout.CENTER);
-        
-        // Directory Scanner
-        JPanel dirScannerPanel = new JPanel(new BorderLayout());
-        dirScannerPanel.setBorder(BorderFactory.createTitledBorder("Directory Scanner"));
-        
-        JPanel dirControlPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        JTextField dirPathField = new JTextField(30);
-        JButton browseDirButton = new JButton("Browse");
-        JButton scanDirButton = new JButton("Scan Directory");
-        JProgressBar progressBar = new JProgressBar();
-        
-        dirControlPanel.add(new JLabel("Directory:"));
-        dirControlPanel.add(dirPathField);
-        dirControlPanel.add(browseDirButton);
-        dirControlPanel.add(scanDirButton);
-        
-        JTextArea dirResultArea = new JTextArea(8, 50);
-        dirResultArea.setEditable(false);
-        JScrollPane dirScrollPane = new JScrollPane(dirResultArea);
-        
-        dirScannerPanel.add(dirControlPanel, BorderLayout.NORTH);
-        dirScannerPanel.add(dirScrollPane, BorderLayout.CENTER);
-        dirScannerPanel.add(progressBar, BorderLayout.SOUTH);
-        
-        JPanel combinedPanel = new JPanel(new GridLayout(2, 1, 10, 10));
-        combinedPanel.add(fileScannerPanel);
-        combinedPanel.add(dirScannerPanel);
-        
-        panel.add(combinedPanel, BorderLayout.CENTER);
-        
-        browseButton.addActionListener(e -> {
-            JFileChooser chooser = new JFileChooser();
-            if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
-                filePathField.setText(chooser.getSelectedFile().getAbsolutePath());
+        JPanel panel = new JPanel(new GridLayout(2, 1, 10, 10));
+        panel.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
+
+        // File scan
+        JPanel fileCard = cardPanel("FILE SCANNER", ACCENT_CYAN);
+        JTextField filePath = new JTextField(28);
+        JButton browse  = cyberButton("Browse",    ACCENT_BLUE);
+        JButton scanFile = cyberButton("Scan File",   ACCENT_CYAN);
+        JTextArea fileOut = consoleArea();
+
+        JPanel fileCtrl = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        fileCtrl.setOpaque(false);
+        fileCtrl.add(label("File:")); fileCtrl.add(filePath);
+        fileCtrl.add(browse); fileCtrl.add(scanFile);
+        fileCard.add(fileCtrl, BorderLayout.CENTER);
+        fileCard.add(darkScroll(fileOut), BorderLayout.SOUTH);
+
+        // Dir scan
+        JPanel dirCard = cardPanel("DIRECTORY SCANNER", ACCENT_BLUE);
+        JTextField dirPath  = new JTextField(28);
+        JButton browseDir   = cyberButton("Browse",       ACCENT_BLUE);
+        JButton scanDir     = cyberButton("Scan Dir",   ACCENT_BLUE);
+        JProgressBar prog   = new JProgressBar();
+        prog.setBackground(BG_DARK); prog.setForeground(ACCENT_BLUE);
+        JTextArea dirOut    = consoleArea();
+
+        JPanel dirCtrl = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        dirCtrl.setOpaque(false);
+        dirCtrl.add(label("Dir:")); dirCtrl.add(dirPath);
+        dirCtrl.add(browseDir); dirCtrl.add(scanDir);
+
+        JPanel dirBottom = new JPanel(new BorderLayout(0, 4));
+        dirBottom.setOpaque(false);
+        dirBottom.add(darkScroll(dirOut), BorderLayout.CENTER);
+        dirBottom.add(prog, BorderLayout.SOUTH);
+        dirCard.add(dirCtrl, BorderLayout.CENTER);
+        dirCard.add(dirBottom, BorderLayout.SOUTH);
+
+        panel.add(fileCard); panel.add(dirCard);
+
+        browse.addActionListener(e -> {
+            JFileChooser fc = new JFileChooser();
+            if (fc.showOpenDialog(this) == JFileChooser.APPROVE_OPTION)
+                filePath.setText(fc.getSelectedFile().getAbsolutePath());
+        });
+        browseDir.addActionListener(e -> {
+            JFileChooser fc = new JFileChooser();
+            fc.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+            if (fc.showOpenDialog(this) == JFileChooser.APPROVE_OPTION)
+                dirPath.setText(fc.getSelectedFile().getAbsolutePath());
+        });
+        scanFile.addActionListener(e -> {
+            if (!filePath.getText().isEmpty()) {
+                fileOut.setText("[>] Scanning: " + filePath.getText() + "\n");
+                executePythonScript("virus_scanner.py", new String[]{"file", filePath.getText(), VT_API_KEY}, fileOut);
             }
         });
-        
-        browseDirButton.addActionListener(e -> {
-            JFileChooser chooser = new JFileChooser();
-            chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
-            if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
-                dirPathField.setText(chooser.getSelectedFile().getAbsolutePath());
+        scanDir.addActionListener(e -> {
+            if (!dirPath.getText().isEmpty()) {
+                dirOut.setText("[>] Scanning: " + dirPath.getText() + "\n");
+                executePythonScript("virus_scanner.py", new String[]{"dir", dirPath.getText(), VT_API_KEY}, dirOut);
             }
         });
-        
-        scanFileButton.addActionListener(e -> {
-            String filePath = filePathField.getText();
-            if (!filePath.isEmpty()) {
-                fileResultArea.setText("Scanning file: " + filePath + "\n");
-                executePythonScript("virus_scanner.py", 
-                    new String[]{"file", filePath, VT_API_KEY}, 
-                    fileResultArea);
-            }
-        });
-        
-        scanDirButton.addActionListener(e -> {
-            String dirPath = dirPathField.getText();
-            if (!dirPath.isEmpty()) {
-                dirResultArea.setText("Scanning directory: " + dirPath + "\n");
-                executePythonScript("virus_scanner.py", 
-                    new String[]{"dir", dirPath, VT_API_KEY}, 
-                    dirResultArea);
-            }
-        });
-        
         return panel;
     }
-    
+
+    // ── Process Monitor ──────────────────────────────────────────────────────
     private JPanel createProcessMonitorPanel() {
         JPanel panel = new JPanel(new BorderLayout(10, 10));
-        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        
-        JButton refreshButton = new JButton("Refresh Processes");
-        JButton scanAllButton = new JButton("Scan All Processes with VirusTotal");
-        JButton killProcessButton = new JButton("Kill Selected Process");
-        
-        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        buttonPanel.add(refreshButton);
-        buttonPanel.add(scanAllButton);
-        buttonPanel.add(killProcessButton);
-        
-        // Process Table
-        String[] columns = {"PID", "Process Name", "CPU %", "Memory (MB)", "Status", "Threat Level"};
-        DefaultTableModel tableModel = new DefaultTableModel(columns, 0);
-        JTable processTable = new JTable(tableModel);
-        processTable.setFillsViewportHeight(true);
-        JScrollPane scrollPane = new JScrollPane(processTable);
-        
-        // Threat Detection Panel
-        JTextArea threatArea = new JTextArea(5, 50);
-        threatArea.setEditable(false);
-        threatArea.setForeground(Color.RED);
-        JScrollPane threatScroll = new JScrollPane(threatArea);
-        threatScroll.setBorder(BorderFactory.createTitledBorder("Threat Detection Alerts"));
-        
-        panel.add(buttonPanel, BorderLayout.NORTH);
-        panel.add(scrollPane, BorderLayout.CENTER);
-        panel.add(threatScroll, BorderLayout.SOUTH);
-        
-        refreshButton.addActionListener(e -> {
-            threatArea.setText("Loading processes...\n");
-            executePythonScript("process_monitor.py", 
-                new String[]{"list", VT_API_KEY}, 
-                threatArea, tableModel);
+        panel.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
+
+        JButton refreshBtn = cyberButton("Refresh",          ACCENT_CYAN);
+        JButton scanAllBtn = cyberButton("VirusTotal Scan",  ACCENT_AMBER);
+        JButton killBtn    = cyberButton("Kill Process",      ACCENT_RED);
+
+        JPanel btnRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        btnRow.setOpaque(false);
+        btnRow.add(refreshBtn); btnRow.add(scanAllBtn); btnRow.add(killBtn);
+
+        String[] cols = {"PID","Process Name","CPU %","Memory (MB)","Status","Threat Level"};
+        DefaultTableModel model = new DefaultTableModel(cols, 0) {
+            @Override public boolean isCellEditable(int r, int c) { return false; }
+        };
+        JTable table = new JTable(model);
+        table.setBackground(BG_CARD);
+        table.setForeground(TEXT_PRIMARY);
+        table.setSelectionBackground(new Color(ACCENT_BLUE.getRed(), ACCENT_BLUE.getGreen(), ACCENT_BLUE.getBlue(), 80));
+        table.setSelectionForeground(TEXT_PRIMARY);
+        table.setGridColor(BORDER_COLOR);
+        table.setRowHeight(26);
+        table.getTableHeader().setBackground(BG_PANEL);
+        table.getTableHeader().setForeground(ACCENT_CYAN);
+        table.getTableHeader().setFont(new Font("Courier New", Font.BOLD, 11));
+
+        JTextArea threatArea = consoleArea();
+        threatArea.setForeground(ACCENT_RED);
+
+        JPanel threatCard = cardPanel("THREAT DETECTION ALERTS", ACCENT_RED);
+        threatCard.add(darkScroll(threatArea), BorderLayout.CENTER);
+        threatCard.setPreferredSize(new Dimension(0, 160));
+
+        panel.add(btnRow, BorderLayout.NORTH);
+        panel.add(new JScrollPane(table), BorderLayout.CENTER);
+        panel.add(threatCard, BorderLayout.SOUTH);
+
+        ((JScrollPane)panel.getComponent(1)).setBackground(BG_CARD);
+        ((JScrollPane)panel.getComponent(1)).getViewport().setBackground(BG_CARD);
+        ((JScrollPane)panel.getComponent(1)).setBorder(BorderFactory.createLineBorder(BORDER_COLOR));
+
+        refreshBtn.addActionListener(e -> {
+            model.setRowCount(0);
+            threatArea.setText("[>] Loading processes...\n");
+            executePythonScript("process_monitor.py", new String[]{"list", VT_API_KEY}, threatArea, model);
         });
-        
-        scanAllButton.addActionListener(e -> {
-            threatArea.setText("Scanning all processes with VirusTotal...\n");
-            executePythonScript("process_monitor.py", 
-                new String[]{"scan_all", VT_API_KEY}, 
-                threatArea);
+        scanAllBtn.addActionListener(e -> {
+            threatArea.setText("[>] Scanning all via VirusTotal...\n");
+            executePythonScript("process_monitor.py", new String[]{"scan_all", VT_API_KEY}, threatArea);
         });
-        
-        killProcessButton.addActionListener(e -> {
-            int row = processTable.getSelectedRow();
+        killBtn.addActionListener(e -> {
+            int row = table.getSelectedRow();
             if (row >= 0) {
-                String pid = (String) tableModel.getValueAt(row, 0);
-                int confirm = JOptionPane.showConfirmDialog(this, 
-                    "Kill process " + tableModel.getValueAt(row, 1) + " (PID: " + pid + ")?",
-                    "Confirm Kill", JOptionPane.YES_NO_OPTION);
-                if (confirm == JOptionPane.YES_OPTION) {
-                    executePythonScript("process_monitor.py", 
-                        new String[]{"kill", pid}, 
-                        threatArea);
-                    refreshButton.doClick();
+                String pid = (String) model.getValueAt(row, 0);
+                String name = (String) model.getValueAt(row, 1);
+                if (JOptionPane.showConfirmDialog(this,
+                        "Kill process " + name + " (PID: " + pid + ")?",
+                        "Confirm Kill", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
+                    executePythonScript("process_monitor.py", new String[]{"kill", pid}, threatArea);
+                    refreshBtn.doClick();
                 }
             }
         });
-        
         return panel;
     }
-    
+
+    // ── URL Scanner ──────────────────────────────────────────────────────────
     private JPanel createURLScannerPanel() {
         JPanel panel = new JPanel(new BorderLayout(10, 10));
-        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        
-        JPanel urlPanel = new JPanel(new BorderLayout());
-        urlPanel.setBorder(BorderFactory.createTitledBorder("URL Security Scanner"));
-        
-        JPanel inputPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        JTextField urlField = new JTextField(40);
-        JButton scanUrlButton = new JButton("Scan URL");
-        JButton bulkScanButton = new JButton("Bulk Scan");
-        
-        inputPanel.add(new JLabel("URL:"));
-        inputPanel.add(urlField);
-        inputPanel.add(scanUrlButton);
-        inputPanel.add(bulkScanButton);
-        
-        JTextArea urlResultArea = new JTextArea(15, 50);
-        urlResultArea.setEditable(false);
-        JScrollPane scrollPane = new JScrollPane(urlResultArea);
-        
-        urlPanel.add(inputPanel, BorderLayout.NORTH);
-        urlPanel.add(scrollPane, BorderLayout.CENTER);
-        
-        // URL Reputation Indicators
-        JPanel reputationPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        reputationPanel.setBorder(BorderFactory.createTitledBorder("URL Reputation Indicators"));
-        reputationPanel.add(new JLabel("🟢 Safe  🟡 Suspicious  🔴 Malicious  ⚪ Unknown"));
-        
-        panel.add(urlPanel, BorderLayout.CENTER);
-        panel.add(reputationPanel, BorderLayout.SOUTH);
-        
-        scanUrlButton.addActionListener(e -> {
-            String url = urlField.getText();
-            if (!url.isEmpty()) {
-                urlResultArea.setText("Scanning URL: " + url + "\n");
-                executePythonScript("virus_scanner.py", 
-                    new String[]{"url", url, VT_API_KEY}, 
-                    urlResultArea);
+        panel.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
+
+        JTextField urlField  = new JTextField(36);
+        JButton scanBtn  = cyberButton("Scan URL",   ACCENT_CYAN);
+        JButton bulkBtn  = cyberButton("Bulk Scan",  ACCENT_BLUE);
+
+        JPanel ctrlRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        ctrlRow.setOpaque(false);
+        ctrlRow.add(label("URL:")); ctrlRow.add(urlField);
+        ctrlRow.add(scanBtn); ctrlRow.add(bulkBtn);
+
+        JTextArea resultArea = consoleArea();
+        resultArea.setText("[ URL Reputation Scanner ]\n> Powered by VirusTotal API\n");
+
+        // Legend
+        JPanel legend = new JPanel(new FlowLayout(FlowLayout.LEFT, 16, 4));
+        legend.setBackground(BG_CARD);
+        legend.setBorder(BorderFactory.createLineBorder(BORDER_COLOR));
+        legend.add(badge("SAFE",       ACCENT_GREEN));
+        legend.add(badge("SUSPICIOUS", ACCENT_AMBER));
+        legend.add(badge("MALICIOUS",  ACCENT_RED));
+        legend.add(badge("UNKNOWN",    TEXT_MUTED));
+
+        panel.add(ctrlRow,             BorderLayout.NORTH);
+        panel.add(darkScroll(resultArea), BorderLayout.CENTER);
+        panel.add(legend,              BorderLayout.SOUTH);
+
+        scanBtn.addActionListener(e -> {
+            if (!urlField.getText().isEmpty()) {
+                resultArea.setText("[>] Scanning: " + urlField.getText() + "\n");
+                executePythonScript("virus_scanner.py", new String[]{"url", urlField.getText(), VT_API_KEY}, resultArea);
             }
         });
-        
-        bulkScanButton.addActionListener(e -> {
-            String urls = JOptionPane.showInputDialog(this, 
-                "Enter URLs (one per line):", "Bulk URL Scan", 
-                JOptionPane.QUESTION_MESSAGE);
+        bulkBtn.addActionListener(e -> {
+            String urls = JOptionPane.showInputDialog(this, "Enter URLs (one per line):", "Bulk Scan", JOptionPane.QUESTION_MESSAGE);
             if (urls != null && !urls.isEmpty()) {
-                urlResultArea.setText("Bulk scanning URLs...\n");
-                executePythonScript("virus_scanner.py", 
-                    new String[]{"bulk_urls", urls, VT_API_KEY}, 
-                    urlResultArea);
+                resultArea.setText("[>] Bulk scanning...\n");
+                executePythonScript("virus_scanner.py", new String[]{"bulk_urls", urls, VT_API_KEY}, resultArea);
             }
         });
-        
         return panel;
     }
-    
+
+    // ── Hardware Monitor ─────────────────────────────────────────────────────
+    // AUTO-REFRESH REMOVED: only manual refresh buttons
     private JPanel createHardwareMonitorPanel() {
         JPanel panel = new JPanel(new GridLayout(2, 1, 10, 10));
-        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        
-        // Camera Monitor
-        JPanel cameraPanel = new JPanel(new BorderLayout());
-        cameraPanel.setBorder(BorderFactory.createTitledBorder("📷 Camera Access Monitor"));
-        
-        JTextArea cameraArea = new JTextArea(8, 50);
-        cameraArea.setEditable(false);
-        JScrollPane cameraScroll = new JScrollPane(cameraArea);
-        
-        JButton refreshCameraButton = new JButton("Refresh Camera Status");
-        cameraPanel.add(refreshCameraButton, BorderLayout.NORTH);
-        cameraPanel.add(cameraScroll, BorderLayout.CENTER);
-        
-        // Microphone Monitor
-        JPanel micPanel = new JPanel(new BorderLayout());
-        micPanel.setBorder(BorderFactory.createTitledBorder("🎤 Microphone Access Monitor"));
-        
-        JTextArea micArea = new JTextArea(8, 50);
-        micArea.setEditable(false);
-        JScrollPane micScroll = new JScrollPane(micArea);
-        
-        JButton refreshMicButton = new JButton("Refresh Microphone Status");
-        micPanel.add(refreshMicButton, BorderLayout.NORTH);
-        micPanel.add(micScroll, BorderLayout.CENTER);
-        
-        panel.add(cameraPanel);
-        panel.add(micPanel);
-        
-        refreshCameraButton.addActionListener(e -> {
-            cameraArea.setText("Checking camera access...\n");
-            executePythonScript("hardware_monitor.py", 
-                new String[]{"camera"}, 
-                cameraArea);
+        panel.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
+
+        // Camera
+        JPanel camCard = cardPanel("CAMERA ACCESS MONITOR", ACCENT_CYAN);
+        JTextArea camArea = consoleArea();
+        camArea.setText("[ Camera Monitor ]\n> Click 'Refresh' to check camera access.\n");
+        JButton camRefresh = cyberButton("Refresh Camera Status", ACCENT_CYAN);
+        camCard.add(camRefresh, BorderLayout.CENTER);
+        camCard.add(darkScroll(camArea), BorderLayout.SOUTH);
+
+        // Mic
+        JPanel micCard = cardPanel("MICROPHONE ACCESS MONITOR", ACCENT_BLUE);
+        JTextArea micArea = consoleArea();
+        micArea.setText("[ Microphone Monitor ]\n> Click 'Refresh' to check microphone access.\n");
+        JButton micRefresh = cyberButton("Refresh Mic Status", ACCENT_BLUE);
+        micCard.add(micRefresh, BorderLayout.CENTER);
+        micCard.add(darkScroll(micArea), BorderLayout.SOUTH);
+
+        panel.add(camCard);
+        panel.add(micCard);
+
+        // ── Buttons fire ONLY on click — no Timer ──
+        camRefresh.addActionListener(e -> {
+            camArea.setText("[>] Checking camera access...\n");
+            executePythonScript("hardware_monitor.py", new String[]{"camera"}, camArea);
         });
-        
-        refreshMicButton.addActionListener(e -> {
-            micArea.setText("Checking microphone access...\n");
-            executePythonScript("hardware_monitor.py", 
-                new String[]{"microphone"}, 
-                micArea);
+        micRefresh.addActionListener(e -> {
+            micArea.setText("[>] Checking microphone access...\n");
+            executePythonScript("hardware_monitor.py", new String[]{"microphone"}, micArea);
         });
-        
-        // Auto-refresh every 5 seconds - Fixed Timer ambiguity
-        refreshTimer = new javax.swing.Timer(5000, e -> {
-            refreshCameraButton.doClick();
-            refreshMicButton.doClick();
-        });
-        refreshTimer.start();
-        
+
         return panel;
     }
-    
+
+    // ── Honeypot ─────────────────────────────────────────────────────────────
     private JPanel createHoneypotPanel() {
         JPanel panel = new JPanel(new BorderLayout(10, 10));
-        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        
-        JPanel controlPanel = new JPanel(new GridBagLayout());
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(5, 5, 5, 5);
-        
-        JLabel portLabel = new JLabel("Honeypot Port:");
+        panel.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
+
         JTextField portField = new JTextField("4444", 6);
-        JButton startButton = new JButton("Start Honeypot");
-        JButton stopButton = new JButton("Stop Honeypot");
-        JLabel statusLabel = new JLabel("Status: Stopped");
-        
-        gbc.gridx = 0; gbc.gridy = 0;
-        controlPanel.add(portLabel, gbc);
-        gbc.gridx = 1;
-        controlPanel.add(portField, gbc);
-        gbc.gridx = 2;
-        controlPanel.add(startButton, gbc);
-        gbc.gridx = 3;
-        controlPanel.add(stopButton, gbc);
-        gbc.gridx = 4;
-        controlPanel.add(statusLabel, gbc);
-        
-        JTextArea logArea = new JTextArea(15, 50);
-        logArea.setEditable(false);
-        logArea.setFont(new Font("Monospaced", Font.PLAIN, 11));
-        JScrollPane scrollPane = new JScrollPane(logArea);
-        scrollPane.setBorder(BorderFactory.createTitledBorder("Honeypot Activity Log"));
-        
-        panel.add(controlPanel, BorderLayout.NORTH);
-        panel.add(scrollPane, BorderLayout.CENTER);
-        
-        startButton.addActionListener(e -> {
-            int port = Integer.parseInt(portField.getText());
-            logArea.setText("Starting honeypot on port " + port + "...\n");
-            executePythonScript("honeypot.py", 
-                new String[]{"start", String.valueOf(port)}, 
-                logArea);
-            statusLabel.setText("Status: Running on port " + port);
-            statusLabel.setForeground(Color.GREEN);
-            
-            // Read log file for updates
+        JButton startBtn  = cyberButton("Start Honeypot", ACCENT_GREEN);
+        JButton stopBtn   = cyberButton("Stop Honeypot",  ACCENT_RED);
+        JLabel statusLbl  = badge("STOPPED", ACCENT_RED);
+
+        JPanel ctrlRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        ctrlRow.setOpaque(false);
+        ctrlRow.add(label("Port:")); ctrlRow.add(portField);
+        ctrlRow.add(startBtn); ctrlRow.add(stopBtn); ctrlRow.add(statusLbl);
+
+        JTextArea logArea = consoleArea();
+        logArea.setText("[ Honeypot Listener ]\n> Start the honeypot to begin capture.\n");
+
+        panel.add(ctrlRow, BorderLayout.NORTH);
+        panel.add(darkScroll(logArea), BorderLayout.CENTER);
+
+        startBtn.addActionListener(e -> {
+            int port = Integer.parseInt(portField.getText().trim());
+            logArea.setText("[>] Starting honeypot on port " + port + "...\n");
+            executePythonScript("honeypot.py", new String[]{"start", String.valueOf(port)}, logArea);
+            statusLbl.setText("RUNNING :" + port);
+            statusLbl.setForeground(ACCENT_GREEN);
             new Thread(() -> {
                 while (true) {
                     try {
                         Thread.sleep(1000);
-                        File logFile = new File("honeypot_log.txt");
-                        if (logFile.exists()) {
-                            try (BufferedReader reader = new BufferedReader(new FileReader(logFile))) {
-                                String line;
-                                StringBuilder content = new StringBuilder();
-                                while ((line = reader.readLine()) != null) {
-                                    content.append(line).append("\n");
-                                }
-                                SwingUtilities.invokeLater(() -> {
-                                    if (!content.toString().equals(logArea.getText())) {
-                                        logArea.setText(content.toString());
-                                    }
-                                });
+                        File lf = new File("honeypot_log.txt");
+                        if (lf.exists()) {
+                            StringBuilder sb = new StringBuilder();
+                            try (BufferedReader r = new BufferedReader(new FileReader(lf))) {
+                                String ln; while ((ln = r.readLine()) != null) sb.append(ln).append("\n");
                             }
+                            final String txt = sb.toString();
+                            SwingUtilities.invokeLater(() -> { if (!txt.equals(logArea.getText())) logArea.setText(txt); });
                         }
-                    } catch (Exception ex) {
-                        ex.printStackTrace();
-                    }
+                    } catch (Exception ex) { break; }
                 }
             }).start();
         });
-        
-        stopButton.addActionListener(e -> {
+        stopBtn.addActionListener(e -> {
             Process p = runningProcesses.get("honeypot.py");
             if (p != null && p.isAlive()) {
-                p.destroy();
-                logArea.append("\n[!] Honeypot stopped\n");
-                statusLabel.setText("Status: Stopped");
-                statusLabel.setForeground(Color.RED);
+                p.destroy(); logArea.append("\n[!] Honeypot stopped.\n");
+                statusLbl.setText("STOPPED"); statusLbl.setForeground(ACCENT_RED);
             }
         });
-        
         return panel;
     }
-    
+
+    // ── Network Tracker ──────────────────────────────────────────────────────
     private JPanel createNetworkTrackerPanel() {
         JPanel panel = new JPanel(new BorderLayout(10, 10));
-        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        
-        JButton startTrackingButton = new JButton("Start Network Tracking");
-        JButton stopTrackingButton = new JButton("Stop Tracking");
-        JButton viewLogsButton = new JButton("View Detection Logs");
-        
-        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        buttonPanel.add(startTrackingButton);
-        buttonPanel.add(stopTrackingButton);
-        buttonPanel.add(viewLogsButton);
-        
-        JTextArea trackerArea = new JTextArea(15, 50);
-        trackerArea.setEditable(false);
-        trackerArea.setFont(new Font("Monospaced", Font.PLAIN, 11));
-        JScrollPane scrollPane = new JScrollPane(trackerArea);
-        scrollPane.setBorder(BorderFactory.createTitledBorder("Network Scan Detection"));
-        
-        panel.add(buttonPanel, BorderLayout.NORTH);
-        panel.add(scrollPane, BorderLayout.CENTER);
-        
-        startTrackingButton.addActionListener(e -> {
-            trackerArea.setText("Starting network tracker...\n");
-            executePythonScript("network_tracker.py", 
-                new String[]{"start"}, 
-                trackerArea);
+        panel.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
+
+        JButton startBtn = cyberButton("Start Tracking",   ACCENT_GREEN);
+        JButton stopBtn  = cyberButton("Stop",             ACCENT_RED);
+        JButton logsBtn  = cyberButton("View Logs",       ACCENT_AMBER);
+
+        JPanel btnRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        btnRow.setOpaque(false);
+        btnRow.add(startBtn); btnRow.add(stopBtn); btnRow.add(logsBtn);
+
+        JTextArea tracker = consoleArea();
+        tracker.setText("[ Network Scan Detection ]\n> Click 'Start Tracking' to begin monitoring.\n");
+
+        panel.add(btnRow, BorderLayout.NORTH);
+        panel.add(darkScroll(tracker), BorderLayout.CENTER);
+
+        startBtn.addActionListener(e -> {
+            tracker.setText("[>] Starting network tracker...\n");
+            executePythonScript("network_tracker.py", new String[]{"start"}, tracker);
         });
-        
-        stopTrackingButton.addActionListener(e -> {
+        stopBtn.addActionListener(e -> {
             Process p = runningProcesses.get("network_tracker.py");
-            if (p != null && p.isAlive()) {
-                p.destroy();
-                trackerArea.append("\n[!] Network tracker stopped by user.\n");
-            }
+            if (p != null && p.isAlive()) { p.destroy(); tracker.append("\n[!] Tracker stopped.\n"); }
         });
-        
-        viewLogsButton.addActionListener(e -> {
-            try {
-                Desktop.getDesktop().open(new File("network_tracker.log"));
-            } catch (IOException ex) {
-                trackerArea.append("Error opening log file: " + ex.getMessage() + "\n");
-            }
+        logsBtn.addActionListener(e -> {
+            try { Desktop.getDesktop().open(new File("network_tracker.log")); }
+            catch (IOException ex) { tracker.append("Error: " + ex.getMessage() + "\n"); }
         });
-        
         return panel;
     }
-    
+
+    // ── Logs & Reports ───────────────────────────────────────────────────────
     private JPanel createLogsPanel() {
         JPanel panel = new JPanel(new BorderLayout(10, 10));
-        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        
-        JTextArea logsArea = new JTextArea(20, 50);
-        logsArea.setEditable(false);
-        logsArea.setFont(new Font("Monospaced", Font.PLAIN, 11));
-        JScrollPane scrollPane = new JScrollPane(logsArea);
-        
-        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        JButton refreshButton = new JButton("Refresh Logs");
-        JButton exportButton = new JButton("Export Report");
-        JButton clearButton = new JButton("Clear Logs");
-        
-        buttonPanel.add(refreshButton);
-        buttonPanel.add(exportButton);
-        buttonPanel.add(clearButton);
-        
-        panel.add(buttonPanel, BorderLayout.NORTH);
-        panel.add(scrollPane, BorderLayout.CENTER);
-        
-        refreshButton.addActionListener(e -> {
-            logsArea.setText("Loading system logs...\n");
-            // Load logs from various files
-            StringBuilder logs = new StringBuilder();
-            String[] logFiles = {"honeypot_log.txt", "network_tracker.log", "virus_scan.log"};
-            for (String logFile : logFiles) {
-                File file = new File(logFile);
-                if (file.exists()) {
-                    logs.append("\n=== ").append(logFile).append(" ===\n");
-                    try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
-                        String line;
-                        while ((line = reader.readLine()) != null) {
-                            logs.append(line).append("\n");
-                        }
-                    } catch (IOException ex) {
-                        logs.append("Error reading: ").append(ex.getMessage()).append("\n");
-                    }
+        panel.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
+
+        JButton refreshBtn = cyberButton("Refresh Logs",  ACCENT_CYAN);
+        JButton exportBtn  = cyberButton("Export Report", ACCENT_GREEN);
+        JButton clearBtn   = cyberButton("Clear",         ACCENT_RED);
+
+        JPanel btnRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        btnRow.setOpaque(false);
+        btnRow.add(refreshBtn); btnRow.add(exportBtn); btnRow.add(clearBtn);
+
+        JTextArea logsArea = consoleArea();
+        logsArea.setText("[ Logs & Reports ]\n> Click Refresh to load logs.\n");
+
+        panel.add(btnRow, BorderLayout.NORTH);
+        panel.add(darkScroll(logsArea), BorderLayout.CENTER);
+
+        refreshBtn.addActionListener(e -> {
+            StringBuilder sb = new StringBuilder();
+            for (String lf : new String[]{"honeypot_log.txt","network_tracker.log","virus_scan.log"}) {
+                File f = new File(lf);
+                if (f.exists()) {
+                    sb.append("\n=== ").append(lf).append(" ===\n");
+                    try (BufferedReader r = new BufferedReader(new FileReader(f))) {
+                        String ln; while ((ln = r.readLine()) != null) sb.append(ln).append("\n");
+                    } catch (IOException ex) { sb.append("Error: ").append(ex.getMessage()).append("\n"); }
                 }
             }
-            logsArea.setText(logs.toString());
+            logsArea.setText(sb.length() > 0 ? sb.toString() : "[ No log files found ]\n");
         });
-        
-        exportButton.addActionListener(e -> {
-            JFileChooser chooser = new JFileChooser();
-            if (chooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
-                File file = chooser.getSelectedFile();
-                try (PrintWriter writer = new PrintWriter(file)) {
-                    writer.print(logsArea.getText());
-                    JOptionPane.showMessageDialog(this, "Report exported successfully!");
+        exportBtn.addActionListener(e -> {
+            JFileChooser fc = new JFileChooser();
+            if (fc.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
+                try (PrintWriter pw = new PrintWriter(fc.getSelectedFile())) {
+                    pw.print(logsArea.getText());
+                    JOptionPane.showMessageDialog(this, "Report exported.");
                 } catch (IOException ex) {
-                    JOptionPane.showMessageDialog(this, "Error exporting: " + ex.getMessage());
+                    JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
                 }
             }
         });
-        
-        clearButton.addActionListener(e -> {
-            logsArea.setText("");
-        });
-        
+        clearBtn.addActionListener(e -> logsArea.setText(""));
         return panel;
     }
-    
+
+    // ── Status bar ───────────────────────────────────────────────────────────
     private JPanel createStatusPanel() {
-        JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        panel.setBackground(new Color(240, 240, 240));
-        
-        JLabel statusLabel = new JLabel("🟢 System Protected | ");
-        JLabel timeLabel = new JLabel();
-        
-        panel.add(statusLabel);
-        panel.add(timeLabel);
-        
-        // Update time - Fixed Timer ambiguity
-        clockTimer = new javax.swing.Timer(1000, e -> {
-            timeLabel.setText(new Date().toString());
-        });
+        JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 16, 4)) {
+            @Override protected void paintComponent(Graphics g) {
+                g.setColor(BG_DARK);
+                g.fillRect(0, 0, getWidth(), getHeight());
+                g.setColor(BORDER_COLOR);
+                g.drawLine(0, 0, getWidth(), 0);
+            }
+        };
+        panel.setOpaque(false);
+
+        JLabel statusLbl = badge("SYSTEM PROTECTED", ACCENT_GREEN);
+        JLabel timeLbl   = new JLabel();
+        timeLbl.setFont(new Font("Courier New", Font.PLAIN, 11));
+        timeLbl.setForeground(TEXT_MUTED);
+
+        panel.add(statusLbl);
+        panel.add(timeLbl);
+
+        clockTimer = new javax.swing.Timer(1000, e ->
+                timeLbl.setText(new Date().toString()));
         clockTimer.start();
-        
         return panel;
     }
-    
-    private String buildNmapOptions(String scanType, boolean decoy, boolean fragment, 
-                                     boolean randomize, String timing) {
-        StringBuilder options = new StringBuilder();
-        
+
+    // ── Helpers ──────────────────────────────────────────────────────────────
+    private static JLabel label(String text) {
+        JLabel l = new JLabel(text);
+        l.setFont(new Font("Courier New", Font.PLAIN, 12));
+        l.setForeground(TEXT_MUTED);
+        return l;
+    }
+
+    private static JCheckBox darkCheck(String text) {
+        JCheckBox cb = new JCheckBox(text);
+        cb.setOpaque(false);
+        cb.setForeground(TEXT_MUTED);
+        cb.setFont(new Font("Courier New", Font.PLAIN, 11));
+        return cb;
+    }
+
+    private String buildNmapOptions(String scanType, boolean decoy, boolean frag, boolean rand, String timing) {
+        StringBuilder opts = new StringBuilder();
         switch (scanType) {
-            case "Quick Scan":
-                options.append("-T4 -F");
-                break;
-            case "Full Port Scan":
-                options.append("-p-");
-                break;
-            case "OS Detection":
-                options.append("-O");
-                break;
-            case "Service Version":
-                options.append("-sV");
-                break;
-            case "Stealth Scan":
-                options.append("-sS");
-                break;
-            case "UDP Scan":
-                options.append("-sU");
-                break;
-            case "Aggressive Scan":
-                options.append("-A");
-                break;
-            case "Script Scan":
-                options.append("-sC");
-                break;
-            case "Firewall Detection":
-                options.append("-sA -Pn");
-                break;
-            case "Vulnerability Scan":
-                options.append("--script vuln");
-                break;
+            case "Quick Scan":          opts.append("-T4 -F"); break;
+            case "Full Port Scan":      opts.append("-p-"); break;
+            case "OS Detection":        opts.append("-O"); break;
+            case "Service Version":     opts.append("-sV"); break;
+            case "Stealth Scan":        opts.append("-sS"); break;
+            case "UDP Scan":            opts.append("-sU"); break;
+            case "Aggressive Scan":     opts.append("-A"); break;
+            case "Script Scan":         opts.append("-sC"); break;
+            case "Firewall Detection":  opts.append("-sA -Pn"); break;
+            case "Vulnerability Scan":  opts.append("--script vuln"); break;
         }
-        
-        if (decoy) options.append(" -D RND:10");
-        if (fragment) options.append(" -f");
-        if (randomize) options.append(" --randomize-hosts");
-        if (!timing.isEmpty()) options.append(" -").append(timing);
-        
-        return options.toString();
+        if (decoy)           opts.append(" -D RND:10");
+        if (frag)            opts.append(" -f");
+        if (rand)            opts.append(" --randomize-hosts");
+        if (!timing.isEmpty()) opts.append(" -").append(timing);
+        return opts.toString();
     }
-    
-    private void executePythonScript(String script, String[] args, JTextArea outputArea) {
-        executePythonScript(script, args, outputArea, null);
+
+    private void executePythonScript(String script, String[] args, JTextArea out) {
+        executePythonScript(script, args, out, null);
     }
-    
-    private void executePythonScript(String script, String[] args, JTextArea outputArea, DefaultTableModel tableModel) {
+
+    private void executePythonScript(String script, String[] args, JTextArea out, DefaultTableModel tableModel) {
         new Thread(() -> {
             try {
-                String pythonCmd = (osType.toLowerCase().contains("windows")) ? "python" : "python3";
+                String py = osType.toLowerCase().contains("windows") ? "python" : "python3";
                 String[] cmd = new String[args.length + 2];
-                cmd[0] = pythonCmd;
-                cmd[1] = "scripts/" + script;
+                cmd[0] = py; cmd[1] = "scripts/" + script;
                 System.arraycopy(args, 0, cmd, 2, args.length);
-                
                 ProcessBuilder pb = new ProcessBuilder(cmd);
                 pb.redirectErrorStream(true);
-                Process process = pb.start();
-                runningProcesses.put(script, process);
-                
-                BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream(), "UTF-8"));
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    final String finalLine = line;
-                    SwingUtilities.invokeLater(() -> {
-                        outputArea.append(finalLine + "\n");
-                        outputArea.setCaretPosition(outputArea.getDocument().getLength());
-                        
-                        if (tableModel != null && finalLine.startsWith("PROC:")) {
-                            // Parse process data: PROC:PID|NAME|CPU|MEM|STATUS
-                            String[] parts = finalLine.substring(5).split("\\|");
-                            if (parts.length >= 5) {
-                                tableModel.addRow(new Object[]{parts[0], parts[1], parts[2], parts[3], parts[4], "Unknown"});
+                Process proc = pb.start();
+                runningProcesses.put(script, proc);
+                try (BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(proc.getInputStream(), "UTF-8"))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        final String fl = line;
+                        SwingUtilities.invokeLater(() -> {
+                            out.append(fl + "\n");
+                            out.setCaretPosition(out.getDocument().getLength());
+                            if (tableModel != null && fl.startsWith("PROC:")) {
+                                String[] p = fl.substring(5).split("\\|");
+                                if (p.length >= 5)
+                                    tableModel.addRow(new Object[]{p[0],p[1],p[2],p[3],p[4],"Unknown"});
                             }
-                        }
-                    });
+                        });
+                    }
                 }
-                
-                int exitCode = process.waitFor();
+                int code = proc.waitFor();
                 SwingUtilities.invokeLater(() -> {
-                    outputArea.append("\n[Process completed with exit code: " + exitCode + "]\n");
+                    out.append("\n[Process exited: " + code + "]\n");
                     runningProcesses.remove(script);
                 });
-            } catch (Exception e) {
-                SwingUtilities.invokeLater(() -> {
-                    outputArea.append("[ERROR] " + e.getMessage() + "\n");
-                });
-                e.printStackTrace();
+            } catch (Exception ex) {
+                SwingUtilities.invokeLater(() -> out.append("[ERROR] " + ex.getMessage() + "\n"));
             }
         }).start();
     }
-    
-    private void startHoneypot() {
-        // Honeypot will be started when user clicks start button
-    }
-    
-    private void startNetworkTracker() {
-        // Network tracker will be started when user clicks start button
-    }
-    
+
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
-            try {
-                UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
+            try { UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName()); }
+            catch (Exception ignored) {}
             new CyberSecuritySuite();
         });
     }
 }
 
-// Setup Wizard Class
+// ═══════════════════════════════════════════════════════════════════════════
+// Setup Wizard
+// ═══════════════════════════════════════════════════════════════════════════
 class SetupWizard extends JDialog {
     private static final long serialVersionUID = 1L;
-    
-    private String osType = "";
+
+    private String  osType        = "";
     private boolean nmapInstalled = false;
-    private boolean completed = false;
-    
+    private boolean completed     = false;
+
+    // colours (mirrors main class constants without static import)
+    private static final Color BG_DARK   = CyberSecuritySuite.BG_DARK;
+    private static final Color BG_PANEL  = CyberSecuritySuite.BG_PANEL;
+    private static final Color BG_CARD   = CyberSecuritySuite.BG_CARD;
+    private static final Color CYAN      = CyberSecuritySuite.ACCENT_CYAN;
+    private static final Color BLUE      = CyberSecuritySuite.ACCENT_BLUE;
+    private static final Color GREEN     = CyberSecuritySuite.ACCENT_GREEN;
+    private static final Color RED       = CyberSecuritySuite.ACCENT_RED;
+    private static final Color AMBER     = CyberSecuritySuite.ACCENT_AMBER;
+    private static final Color TXT       = CyberSecuritySuite.TEXT_PRIMARY;
+    private static final Color TXT_M     = CyberSecuritySuite.TEXT_MUTED;
+    private static final Color BORDER    = CyberSecuritySuite.BORDER_COLOR;
+
     public SetupWizard(JFrame parent) {
-        super(parent, "Setup Wizard - Cyber Security Suite", true);
-        setSize(500, 400);
+        super(parent, "SecureSuite - Initial Setup", true);
+        setSize(560, 480);
+        setResizable(false);
         setLocationRelativeTo(parent);
-        
-        JPanel mainPanel = new JPanel(new CardLayout());
-        
-        // Page 1: OS Selection
-        JPanel osPanel = new JPanel(new GridBagLayout());
-        osPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(10, 10, 10, 10);
-        
-        JLabel titleLabel = new JLabel("Cyber Security Suite Setup");
-        titleLabel.setFont(new Font("Arial", Font.BOLD, 18));
-        
-        JLabel questionLabel = new JLabel("Select your operating system:");
-        ButtonGroup osGroup = new ButtonGroup();
-        JRadioButton windowsRadio = new JRadioButton("Windows");
-        JRadioButton macRadio = new JRadioButton("macOS");
-        JRadioButton linuxRadio = new JRadioButton("Linux");
-        
-        osGroup.add(windowsRadio);
-        osGroup.add(macRadio);
-        osGroup.add(linuxRadio);
-        
-        JButton nextButton1 = new JButton("Next");
-        
-        gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 2;
-        osPanel.add(titleLabel, gbc);
-        gbc.gridy = 1;
-        osPanel.add(questionLabel, gbc);
-        gbc.gridy = 2; gbc.gridwidth = 1;
-        osPanel.add(windowsRadio, gbc);
-        gbc.gridy = 3;
-        osPanel.add(macRadio, gbc);
-        gbc.gridy = 4;
-        osPanel.add(linuxRadio, gbc);
-        gbc.gridy = 5;
-        osPanel.add(nextButton1, gbc);
-        
-        // Page 2: Nmap Installation
-        JPanel nmapPanel = new JPanel(new GridBagLayout());
-        nmapPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-        
-        JLabel nmapQuestion = new JLabel("Do you have Nmap installed?");
-        JRadioButton yesRadio = new JRadioButton("Yes");
-        JRadioButton noRadio = new JRadioButton("No");
-        ButtonGroup nmapGroup = new ButtonGroup();
-        nmapGroup.add(yesRadio);
-        nmapGroup.add(noRadio);
-        
-        JButton installButton = new JButton("Install Nmap");
-        JButton nextButton2 = new JButton("Next");
-        JButton backButton2 = new JButton("Back");
-        
-        gbc.gridx = 0; gbc.gridy = 0;
-        nmapPanel.add(nmapQuestion, gbc);
-        gbc.gridy = 1;
-        nmapPanel.add(yesRadio, gbc);
-        gbc.gridy = 2;
-        nmapPanel.add(noRadio, gbc);
-        gbc.gridy = 3;
-        nmapPanel.add(installButton, gbc);
-        gbc.gridy = 4;
-        nmapPanel.add(nextButton2, gbc);
-        gbc.gridx = 1;
-        nmapPanel.add(backButton2, gbc);
-        
-        // Page 3: Completion
-        JPanel completePanel = new JPanel(new GridBagLayout());
-        completePanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-        
-        JLabel completeLabel = new JLabel("Setup Complete!");
-        completeLabel.setFont(new Font("Arial", Font.BOLD, 18));
-        JLabel readyLabel = new JLabel("Cyber Security Suite is ready to use.");
-        JButton finishButton = new JButton("Finish");
-        
-        gbc.gridx = 0; gbc.gridy = 0;
-        completePanel.add(completeLabel, gbc);
-        gbc.gridy = 1;
-        completePanel.add(readyLabel, gbc);
-        gbc.gridy = 2;
-        completePanel.add(finishButton, gbc);
-        
-        CardLayout cardLayout = (CardLayout) mainPanel.getLayout();
-        mainPanel.add(osPanel, "os");
-        mainPanel.add(nmapPanel, "nmap");
-        mainPanel.add(completePanel, "complete");
-        
-        nextButton1.addActionListener(e -> {
-            if (windowsRadio.isSelected()) osType = "Windows";
-            else if (macRadio.isSelected()) osType = "macOS";
-            else if (linuxRadio.isSelected()) osType = "Linux";
-            else {
-                JOptionPane.showMessageDialog(this, "Please select your OS!");
-                return;
-            }
-            cardLayout.next(mainPanel);
+        getContentPane().setBackground(BG_DARK);
+
+        JPanel root = new JPanel(new CardLayout());
+        root.setBackground(BG_DARK);
+
+        // ── Page 1: OS selection ──────────────────────────────────────────
+        JPanel osPage = wizardPage();
+
+        JLabel step1 = stepLabel("STEP 1 OF 3");
+        JLabel title1 = bigLabel("Select Your Operating System");
+        JLabel sub1   = subLabel("SecureSuite will configure tools for the detected environment.");
+
+        JRadioButton winRb  = wizardRadio("Windows");
+        JRadioButton macRb  = wizardRadio("macOS");
+        JRadioButton linRb  = wizardRadio("Linux");
+        ButtonGroup osGrp = new ButtonGroup();
+        osGrp.add(winRb); osGrp.add(macRb); osGrp.add(linRb);
+
+        JButton next1 = CyberSecuritySuite.cyberButton("Next", CYAN);
+
+        osPage.add(step1);
+        osPage.add(Box.createVerticalStrut(6));
+        osPage.add(title1);
+        osPage.add(Box.createVerticalStrut(4));
+        osPage.add(sub1);
+        osPage.add(Box.createVerticalStrut(24));
+        osPage.add(radioCard(winRb));
+        osPage.add(Box.createVerticalStrut(8));
+        osPage.add(radioCard(macRb));
+        osPage.add(Box.createVerticalStrut(8));
+        osPage.add(radioCard(linRb));
+        osPage.add(Box.createVerticalStrut(24));
+        osPage.add(alignRight(next1));
+
+        // ── Page 2: Nmap ─────────────────────────────────────────────────
+        JPanel nmapPage = wizardPage();
+
+        JLabel step2  = stepLabel("STEP 2 OF 3");
+        JLabel title2 = bigLabel("Nmap Installation");
+        JLabel sub2   = subLabel("Nmap is required for network scanning features.");
+
+        JRadioButton yesRb = wizardRadio("Yes - Nmap is already installed");
+        JRadioButton noRb  = wizardRadio("No  - Install Nmap now");
+        ButtonGroup nmapGrp = new ButtonGroup();
+        nmapGrp.add(yesRb); nmapGrp.add(noRb);
+
+        JTextArea installLog = new JTextArea(4, 40);
+        installLog.setBackground(new Color(8, 10, 18));
+        installLog.setForeground(CYAN);
+        installLog.setFont(new Font("Courier New", Font.PLAIN, 11));
+        installLog.setEditable(false);
+        installLog.setText("[ Installation terminal ]\n> Select 'No' and click Install to proceed.\n");
+        JScrollPane installScroll = new JScrollPane(installLog);
+        installScroll.setBackground(new Color(8, 10, 18));
+        installScroll.getViewport().setBackground(new Color(8, 10, 18));
+        installScroll.setBorder(BorderFactory.createLineBorder(BORDER, 1));
+        installScroll.setVisible(false);
+
+        JButton installBtn = CyberSecuritySuite.cyberButton("Install Nmap", AMBER);
+        installBtn.setVisible(false);
+        JButton back2  = CyberSecuritySuite.cyberButton("Back",  TXT_M);
+        JButton next2  = CyberSecuritySuite.cyberButton("Next",  CYAN);
+
+        noRb.addActionListener(e -> { installBtn.setVisible(true); installScroll.setVisible(true); nmapPage.revalidate(); });
+        yesRb.addActionListener(e -> { installBtn.setVisible(false); installScroll.setVisible(false); nmapPage.revalidate(); });
+
+        nmapPage.add(step2);
+        nmapPage.add(Box.createVerticalStrut(6));
+        nmapPage.add(title2);
+        nmapPage.add(Box.createVerticalStrut(4));
+        nmapPage.add(sub2);
+        nmapPage.add(Box.createVerticalStrut(20));
+        nmapPage.add(radioCard(yesRb));
+        nmapPage.add(Box.createVerticalStrut(8));
+        nmapPage.add(radioCard(noRb));
+        nmapPage.add(Box.createVerticalStrut(10));
+        nmapPage.add(installBtn);
+        nmapPage.add(Box.createVerticalStrut(8));
+        nmapPage.add(installScroll);
+        nmapPage.add(Box.createVerticalStrut(14));
+        JPanel navRow2 = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        navRow2.setOpaque(false);
+        navRow2.add(back2); navRow2.add(next2);
+        nmapPage.add(navRow2);
+
+        // ── Page 3: Complete ─────────────────────────────────────────────
+        JPanel donePage = wizardPage();
+        donePage.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JLabel step3   = stepLabel("STEP 3 OF 3");
+        JLabel checkLbl = new JLabel("[OK]");
+        checkLbl.setFont(new Font("Courier New", Font.BOLD, 36));
+        checkLbl.setForeground(GREEN);
+        checkLbl.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JLabel doneTitle = bigLabel("Setup Complete!");
+        JLabel doneSub   = subLabel("SecureSuite is configured and ready to launch.");
+        JButton finishBtn = CyberSecuritySuite.cyberButton("Launch SecureSuite", GREEN);
+        finishBtn.setPreferredSize(new Dimension(220, 38));
+
+        donePage.add(step3);
+        donePage.add(Box.createVerticalStrut(20));
+        donePage.add(checkLbl);
+        donePage.add(Box.createVerticalStrut(12));
+        donePage.add(doneTitle);
+        donePage.add(Box.createVerticalStrut(6));
+        donePage.add(doneSub);
+        donePage.add(Box.createVerticalStrut(30));
+        donePage.add(finishBtn);
+
+        CardLayout cl = (CardLayout) root.getLayout();
+        root.add(osPage,   "os");
+        root.add(nmapPage, "nmap");
+        root.add(donePage, "done");
+
+        // ── Nav actions ───────────────────────────────────────────────────
+        next1.addActionListener(e -> {
+            if      (winRb.isSelected()) osType = "Windows";
+            else if (macRb.isSelected()) osType = "macOS";
+            else if (linRb.isSelected()) osType = "Linux";
+            else { JOptionPane.showMessageDialog(this, "Please select your OS."); return; }
+            cl.show(root, "nmap");
         });
-        
-        nextButton2.addActionListener(e -> {
-            nmapInstalled = yesRadio.isSelected();
-            cardLayout.next(mainPanel);
+
+        back2.addActionListener(e -> cl.show(root, "os"));
+
+        next2.addActionListener(e -> {
+            nmapInstalled = yesRb.isSelected();
+            cl.show(root, "done");
         });
-        
-        backButton2.addActionListener(e -> {
-            cardLayout.previous(mainPanel);
-        });
-        
-        installButton.addActionListener(e -> {
-            try {
-                if (osType.equals("Windows")) {
-                    Desktop.getDesktop().open(new File("installers/nmap_installer.bat"));
-                } else if (osType.equals("macOS")) {
-                    Runtime.getRuntime().exec(new String[]{"chmod", "+x", "installers/nmap_installer.sh"});
-                    Runtime.getRuntime().exec(new String[]{"installers/nmap_installer.sh"});
-                } else if (osType.equals("Linux")) {
-                    Runtime.getRuntime().exec(new String[]{"installers/nmap_installer.sh"});
-                }
-            } catch (IOException ex) {
-                JOptionPane.showMessageDialog(this, "Error launching installer: " + ex.getMessage());
-            }
-        });
-        
-        finishButton.addActionListener(e -> {
-            completed = true;
-            dispose();
-        });
-        
-        setContentPane(mainPanel);
+
+        installBtn.addActionListener(e -> runNmapInstall(osType, installLog));
+
+        finishBtn.addActionListener(e -> { completed = true; dispose(); });
+
+        setContentPane(root);
         setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
     }
-    
-    public String getOsType() {
-        return osType;
+
+    // ── Nmap auto-install via OS package manager ──────────────────────────
+    private void runNmapInstall(String os, JTextArea log) {
+        log.setText("[>] Detecting OS: " + os + "\n[>] Launching installation...\n\n");
+        new Thread(() -> {
+            try {
+                String[] cmd;
+                if (os.equals("Windows")) {
+                    // Try winget first, fall back to choco
+                    cmd = new String[]{"cmd", "/c",
+                        "winget install -e --id Insecure.Nmap || " +
+                        "choco install nmap -y || " +
+                        "echo MANUAL: Please download from https://nmap.org/download.html"};
+                } else if (os.equals("macOS")) {
+                    cmd = new String[]{"bash", "-c",
+                        "which brew > /dev/null 2>&1 && brew install nmap || " +
+                        "(echo '[!] Homebrew not found. Installing Homebrew first...' && " +
+                        "/bin/bash -c \"$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)\" && " +
+                        "brew install nmap)"};
+                } else { // Linux
+                    cmd = new String[]{"bash", "-c",
+                        "which apt > /dev/null 2>&1 && sudo apt update && sudo apt install -y nmap || " +
+                        "which dnf > /dev/null 2>&1 && sudo dnf install -y nmap || " +
+                        "which yum > /dev/null 2>&1 && sudo yum install -y nmap || " +
+                        "which pacman > /dev/null 2>&1 && sudo pacman -S --noconfirm nmap || " +
+                        "echo '[!] Unknown package manager. Install nmap manually.'"};
+                }
+
+                ProcessBuilder pb = new ProcessBuilder(cmd);
+                pb.redirectErrorStream(true);
+                Process proc = pb.start();
+                try (BufferedReader r = new BufferedReader(
+                        new InputStreamReader(proc.getInputStream(), "UTF-8"))) {
+                    String line;
+                    while ((line = r.readLine()) != null) {
+                        final String fl = line;
+                        SwingUtilities.invokeLater(() -> {
+                            log.append(fl + "\n");
+                            log.setCaretPosition(log.getDocument().getLength());
+                        });
+                    }
+                }
+                int code = proc.waitFor();
+                SwingUtilities.invokeLater(() -> {
+                    if (code == 0) {
+                        log.append("\n[OK] Nmap installed successfully!\n");
+                        nmapInstalled = true;
+                    } else {
+                        log.append("\n[!] Installation finished with exit code: " + code + "\n");
+                        log.append("[i] If Nmap is not found, please install manually from https://nmap.org\n");
+                    }
+                });
+            } catch (Exception ex) {
+                SwingUtilities.invokeLater(() ->
+                    log.append("[ERROR] " + ex.getMessage() + "\n"));
+            }
+        }).start();
     }
-    
-    public boolean isNmapInstalled() {
-        return nmapInstalled;
+
+    // ── Wizard UI helpers ─────────────────────────────────────────────────
+    private static JPanel wizardPage() {
+        JPanel p = new JPanel();
+        p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
+        p.setBackground(BG_DARK);
+        p.setBorder(BorderFactory.createEmptyBorder(28, 36, 28, 36));
+        return p;
     }
-    
-    public boolean isCompleted() {
-        return completed;
+
+    private static JLabel stepLabel(String text) {
+        JLabel l = new JLabel(text);
+        l.setFont(new Font("Courier New", Font.BOLD, 10));
+        l.setForeground(CYAN);
+        l.setAlignmentX(Component.LEFT_ALIGNMENT);
+        return l;
     }
+    private static JLabel bigLabel(String text) {
+        JLabel l = new JLabel(text);
+        l.setFont(new Font("Courier New", Font.BOLD, 20));
+        l.setForeground(TXT);
+        l.setAlignmentX(Component.LEFT_ALIGNMENT);
+        return l;
+    }
+    private static JLabel subLabel(String text) {
+        JLabel l = new JLabel(text);
+        l.setFont(new Font("Courier New", Font.PLAIN, 12));
+        l.setForeground(TXT_M);
+        l.setAlignmentX(Component.LEFT_ALIGNMENT);
+        return l;
+    }
+    private static JRadioButton wizardRadio(String text) {
+        JRadioButton rb = new JRadioButton(text);
+        rb.setFont(new Font("Courier New", Font.PLAIN, 13));
+        rb.setForeground(TXT);
+        rb.setBackground(BG_CARD);
+        rb.setOpaque(false);
+        rb.setFocusPainted(false);
+        rb.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        return rb;
+    }
+    private static JPanel radioCard(JRadioButton rb) {
+        JPanel p = new JPanel(new BorderLayout());
+        p.setBackground(BG_CARD);
+        p.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BORDER, 1),
+                BorderFactory.createEmptyBorder(10, 14, 10, 14)));
+        p.add(rb, BorderLayout.CENTER);
+        p.setMaximumSize(new Dimension(Integer.MAX_VALUE, 50));
+        p.setAlignmentX(Component.LEFT_ALIGNMENT);
+        return p;
+    }
+    private static JPanel alignRight(JButton btn) {
+        JPanel p = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        p.setOpaque(false);
+        p.setAlignmentX(Component.LEFT_ALIGNMENT);
+        p.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+        p.add(btn);
+        return p;
+    }
+
+    public String  getOsType()       { return osType; }
+    public boolean isNmapInstalled() { return nmapInstalled; }
+    public boolean isCompleted()     { return completed; }
 }
